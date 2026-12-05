@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>U.S. Housing Clustering Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #24364b;
+        }
+
+        header {
+            background: #10243a;
+            color: white;
+            padding: 45px 8%;
+        }
+
+        header .eyebrow {
+            color: #9dbbd8;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        header h1 {
+            font-size: 36px;
+            margin: 15px 0;
+        }
+
+        header p {
+            color: #c5d4e4;
+            line-height: 1.7;
+        }
+
+        nav {
+            background: white;
+            padding: 18px 8%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        nav a {
+            color: #234c76;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #1684c7;
+        }
+
+        main {
+            max-width: 1450px;
+            margin: auto;
+            padding: 35px 6%;
+        }
+
+        .section {
+            background: white;
+            margin-bottom: 28px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000008;
+        }
+
+        .section h2 {
+            margin-bottom: 14px;
+            color: #193653;
+        }
+
+        .section h3 {
+            color: #193653;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #65758a;
+            line-height: 1.8;
+            margin-bottom: 24px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5edf5;
+            padding: 23px;
+            border-radius: 12px;
+        }
+
+        .card p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .card h3 {
+            color: #2367a5;
+            font-size: 27px;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .chart-block {
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 1px solid #e9eef4;
+        }
+
+        .chart-description {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 18px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf3;
+            font-size: 14px;
+        }
+
+        th {
+            background: #edf3f9;
+            color: #193653;
+        }
+
+        td {
+            color: #52657a;
+        }
+
+        .interpretation {
+            background: #f1f6fb;
+            border-left: 4px solid #3679b9;
+            padding: 16px;
+            margin-top: 18px;
+            border-radius: 5px;
+            color: #465e77;
+            line-height: 1.7;
+        }
+
+        .status {
+            background: #edf5fc;
+            color: #245a8c;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 22px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .note {
+            color: #7b8794;
+            font-size: 12px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: #10243a;
+            color: white;
+            text-align: center;
+            padding: 27px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 850px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 27px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .chart-container {
+                height: 310px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <p class="eyebrow">DATA ANALYTICS RESEARCH PROJECT</p>
+
+    <h1>Housing Clustering Dashboard</h1>
+
+    <p>
+        Exploring U.S. Housing Construction Patterns
+        Across Four Regions and Historical Periods
+        (1959–2025)
+    </p>
+</header>
+
+<nav>
+    <a href="#overview">Overview</a>
+    <a href="#analysis">Clustering</a>
+    <a href="#profile">Cluster Profile</a>
+    <a href="#regional">Regional Analysis</a>
+    <a href="#decade">Decade Analysis</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#dataset">Dataset</a>
+</nav>
+
+<main>
+
+    <!-- 1. OVERVIEW -->
+
+    <section class="section" id="overview">
+
+        <h2>Project Overview</h2>
+
+        <p class="description">
+            This research examines housing construction patterns
+            in the United States through clustering analysis.
+            Two main indicators are investigated: Housing Permits
+            and Housing Starts. The observations cover four
+            geographical regions and the period 1959–2025.
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+                <p>Total Observations</p>
+                <h3 id="totalObservations">Loading...</h3>
+            </div>
+
+            <div class="card">
+                <p>Study Period</p>
+                <h3 id="studyPeriod">Loading...</h3>
+            </div>
+
+            <div class="card">
+                <p>U.S. Regions</p>
+                <h3 id="totalRegions">Loading...</h3>
+            </div>
+
+            <div class="card">
+                <p>Selected Clusters</p>
+                <h3 id="totalClusters">Loading...</h3>
+            </div>
+
+        </div>
+
+        <div class="status" id="dataStatus">
+            Waiting for dataset...
+        </div>
+
+    </section>
+
+
+    <!-- 2. CLUSTERING ANALYSIS -->
+
+    <section class="section" id="analysis">
+
+        <h2>Clustering Analysis</h2>
+
+        <p class="description">
+            Clustering groups observations according to the
+            similarity of their Housing Permits and Housing
+            Starts values. Each color represents a different
+            cluster identified in the JASP analysis.
+        </p>
+
+        <div class="chart-block">
+
+            <h3>1. Housing Permits vs Housing Starts</h3>
+
+            <p class="chart-description">
+                Each point represents one observation.
+                The horizontal axis represents Housing Permits,
+                while the vertical axis represents Housing Starts.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="clusterChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="chart-block">
+
+            <h3>2. Cluster Distribution</h3>
+
+            <p class="chart-description">
+                This chart displays the number of observations
+                assigned to each cluster.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="distributionChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- 3. CLUSTER PROFILE -->
+
+    <section class="section" id="profile">
+
+        <h2>Cluster Profile</h2>
+
+        <p class="description">
+            This section compares the average Housing Permits
+            and Housing Starts values within each cluster.
+            The averages help describe the characteristics
+            of each group.
+        </p>
+
+        <div class="chart-block">
+
+            <h3>3. Average Housing Indicators by Cluster</h3>
+
+            <p class="chart-description">
+                Compare the average Housing Permits and
+                Housing Starts values across the five clusters.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="profileChart"></canvas>
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:35px;">
+            Cluster Characteristics Table
+        </h3>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cluster</th>
+                        <th>Observations</th>
+                        <th>Average Permits</th>
+                        <th>Average Starts</th>
+                        <th>Interpretation</th>
+                    </tr>
+                </thead>
+
+                <tbody id="clusterTable">
+                    <tr>
+                        <td colspan="5">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="note">
+            Averages are calculated from the original values
+            in the processed dataset. They are descriptive
+            cluster profiles, not standardized centroids
+            unless the source variables themselves are standardized.
+        </p>
+
+    </section>
+
+
+    <!-- 4. REGIONAL ANALYSIS -->
+
+    <section class="section" id="regional">
+
+        <h2>Regional Analysis</h2>
+
+        <p class="description">
+            This section examines how the five clusters are
+            distributed across Northeast, Midwest, South,
+            and West. It helps identify differences in the
+            composition of housing construction observations
+            across geographical regions.
+        </p>
+
+        <div class="chart-block">
+
+            <h3>4. Cluster Distribution by Region</h3>
+
+            <p class="chart-description">
+                Each bar represents a U.S. region.
+                Different colors indicate the five clusters.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="regionChart"></canvas>
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:35px;">
+            Regional Distribution Table
+        </h3>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Region</th>
+                        <th>Total Observations</th>
+                        <th>Most Frequent Cluster</th>
+                        <th>Frequency</th>
+                    </tr>
+                </thead>
+
+                <tbody id="regionTable">
+                    <tr>
+                        <td colspan="4">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="note">
+            Cluster frequency indicates the number of
+            observations in each group. A higher frequency
+            does not automatically mean higher construction
+            activity.
+        </p>
+
+    </section>
+
+
+    <!-- 5. DECADE ANALYSIS -->
+
+    <section class="section" id="decade">
+
+        <h2>Decade Analysis</h2>
+
+        <p class="description">
+            This section examines how cluster membership
+            changes over historical periods. Decade grouping
+            makes it easier to compare housing construction
+            patterns across different stages of time.
+        </p>
+
+        <div class="chart-block">
+
+            <h3>5. Cluster Distribution Across Decades</h3>
+
+            <p class="chart-description">
+                Each bar represents a decade or historical
+                period. Colors indicate the five clusters.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="decadeChart"></canvas>
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:35px;">
+            Decade Distribution Table
+        </h3>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Total Observations</th>
+                        <th>Most Frequent Cluster</th>
+                        <th>Frequency</th>
+                    </tr>
+                </thead>
+
+                <tbody id="decadeTable">
+                    <tr>
+                        <td colspan="4">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="note">
+            The decade analysis describes the historical
+            distribution of cluster membership. It does not
+            by itself establish the cause of changes in
+            housing construction.
+        </p>
+
+    </section>
+
+
+    <!-- 6. RESEARCH INTERPRETATION -->
+
+    <section class="section" id="interpretation">
+
+        <h2>Research Interpretation</h2>
+
+        <p class="description">
+            The following observations are generated from
+            descriptive calculations using the dataset.
+            They summarize cluster averages and distributions.
+        </p>
+
+        <div id="researchInterpretation">
+            <p>Interpretation will appear after the dataset loads.</p>
+        </div>
+
+    </section>
+
+
+    <!-- 7. METHODOLOGY -->
+
+    <section class="section" id="methodology">
+
+        <h2>Research Methodology</h2>
+
+        <p>
+            This project investigates housing construction
+            patterns through clustering analysis using
+            Housing Permits and Housing Starts.
+        </p>
+
+        <p style="margin-top:15px;">
+            The selected cluster assignment is represented
+            by the Cluster_BIC5 variable in the processed
+            dataset. The analysis also examines regional
+            and historical differences in cluster membership.
+        </p>
+
+        <p style="margin-top:15px;">
+            Model selection and statistical evaluation should
+            be interpreted using the original JASP output.
+            The descriptive charts on this website do not
+            independently validate the clustering model.
+        </p>
+
+    </section>
+
+
+    <!-- 8. DATASET -->
+
+    <section class="section" id="dataset">
+
+        <h2>Dataset Information</h2>
+
+        <p>
+            The dashboard uses the processed Housing
+            Clustering dataset exported from JASP.
+        </p>
+
+        <p style="margin-top:15px;">
+            Main variables: Obs_ID, Year, Region,
+            Housing_Permits, Housing_Starts,
+            Cluster_BIC5, and Decade.
+        </p>
+
+        <p style="margin-top:15px;">
+            The dataset contains the original observation
+            records used to generate the descriptive
+            visualizations in this dashboard.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>Housing Clustering Research Project | 2026</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
